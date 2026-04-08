@@ -5,6 +5,12 @@ class I18nManager {
     this.init();
   }
 
+  stripLeadingEmoji(text) {
+    return String(text || '')
+      .replace(/^[\p{Extended_Pictographic}\u2600-\u26FF\u2700-\u27BF]\s*/u, '')
+      .trim();
+  }
+
   async init() {
     await this.loadTranslations();
     this.detectLanguage();
@@ -42,23 +48,43 @@ class I18nManager {
     // Create language toggle button
     const languageToggle = document.createElement('div');
     languageToggle.className = 'language-toggle';
-    languageToggle.innerHTML = `
-            <button id="langToggle" class="lang-btn">
-                <span class="flag-icon">${this.currentLanguage === 'en' ? '🇺🇸' : '🇧🇷'}</span>
-                <span class="lang-text">${this.currentLanguage === 'en' ? 'EN' : 'PT'}</span>
-            </button>
-        `;
+    languageToggle.innerHTML = this.getLanguageToggleMarkup();
 
-    // Insert at the top of the container
-    const container = document.querySelector('.container');
-    if (container) {
-      container.insertBefore(languageToggle, container.firstChild);
-    }
+    document.body.appendChild(languageToggle);
+    this.positionLanguageToggle();
+
+    document.addEventListener('wizardReady', () => {
+      this.positionLanguageToggle();
+    });
 
     // Add event listener
     document.getElementById('langToggle').addEventListener('click', () => {
       this.toggleLanguage();
     });
+  }
+
+  positionLanguageToggle() {
+    const languageToggle = document.querySelector('.language-toggle');
+    if (!languageToggle) return;
+
+    const mobileSlot = document.querySelector('#wizardMobileLanguageSlot');
+    if (window.innerWidth <= 860 && mobileSlot) {
+      mobileSlot.appendChild(languageToggle);
+      return;
+    }
+
+    const heroMeta = document.querySelector('.wizard-hero-meta');
+    const progressBadge = heroMeta?.querySelector('.wizard-progress-badge');
+
+    if (heroMeta && progressBadge) {
+      heroMeta.insertBefore(languageToggle, progressBadge);
+      return;
+    }
+
+    const container = document.querySelector('.container');
+    if (container && languageToggle.parentElement !== container) {
+      container.insertBefore(languageToggle, container.firstChild);
+    }
   }
 
   toggleLanguage() {
@@ -68,13 +94,33 @@ class I18nManager {
     this.updateToggleButton();
   }
 
-  updateToggleButton() {
-    const flagIcon = document.querySelector('.flag-icon');
-    const langText = document.querySelector('.lang-text');
+  getLanguageToggleMarkup() {
+    const isEnglish = this.currentLanguage === 'en';
+    return `
+            <button id="langToggle" class="lang-btn" title="${isEnglish ? 'Current language: English' : 'Idioma atual: Português'}">
+                <span class="lang-chip ${isEnglish ? 'is-active' : ''}">
+                    <span class="flag-icon">🇺🇸</span>
+                    <span class="lang-text">EN</span>
+                </span>
+                <span class="lang-chip ${!isEnglish ? 'is-active' : ''}">
+                    <span class="flag-icon">🇧🇷</span>
+                    <span class="lang-text">PT</span>
+                </span>
+            </button>
+        `;
+  }
 
-    if (flagIcon && langText) {
-      flagIcon.textContent = this.currentLanguage === 'en' ? '🇺🇸' : '🇧🇷';
-      langText.textContent = this.currentLanguage === 'en' ? 'EN' : 'PT';
+  updateToggleButton() {
+    const languageToggle = document.querySelector('.language-toggle');
+    if (languageToggle) {
+      languageToggle.innerHTML = this.getLanguageToggleMarkup();
+
+      const langToggleButton = document.getElementById('langToggle');
+      if (langToggleButton) {
+        langToggleButton.addEventListener('click', () => {
+          this.toggleLanguage();
+        });
+      }
     }
   }
 
@@ -108,7 +154,7 @@ class I18nManager {
           const currentText = element.textContent.trim();
           const emoji = currentText.match(/^[\u{1F000}-\u{1F6FF}]|^[\u{2600}-\u{26FF}]/u);
           if (emoji && element.classList.contains('section-title')) {
-            element.textContent = `${emoji[0]} ${translation}`;
+            element.textContent = `${emoji[0]} ${this.stripLeadingEmoji(translation)}`;
           } else {
             element.textContent = translation;
           }
@@ -128,6 +174,9 @@ class I18nManager {
 
     // Update HTML lang attribute
     document.documentElement.lang = this.currentLanguage;
+    document.dispatchEvent(new CustomEvent('languageChanged', {
+      detail: { language: this.currentLanguage }
+    }));
 
     // Remove translating class after a short delay
     setTimeout(() => {

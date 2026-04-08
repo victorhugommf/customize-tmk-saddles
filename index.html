@@ -13,14 +13,15 @@
     <!-- Cache-busting for CSS files -->
     <script>
         const cacheVersion = Date.now();
-        document.write('<link rel="stylesheet" href="./global.css?v=' + cacheVersion + '">');
         document.write('<link rel="stylesheet" href="css/i18n.css?v=' + cacheVersion + '">');
+        document.write('<link rel="stylesheet" href="css/wizard.css?v=' + cacheVersion + '">');
     </script>
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"
         integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
     <!-- Cache-busting for local JavaScript files -->
     <script>
+        document.write('<script src="js/wizard.js?v=' + cacheVersion + '"><\/script>');
         document.write('<script src="js/i18n.js?v=' + cacheVersion + '"><\/script>');
         document.write('<script src="js/SaddleFormManager.js?v=' + cacheVersion + '"><\/script>');
         document.write('<script src="js/saddlePriceCalculator.js?v=' + cacheVersion + '"><\/script>');
@@ -182,7 +183,14 @@
 
 </head>
 
-<body>
+<body class="wizard-app app-loading">
+    <div class="page-loading-overlay" id="pageLoadingOverlay" role="status" aria-live="polite">
+        <div class="page-loading-card">
+            <span class="page-loading-spinner" aria-hidden="true"></span>
+            <strong class="page-loading-title" data-i18n="loadingTitle">Loading configurator...</strong>
+            <p class="page-loading-text" data-i18n="loadingText">Preparing images, options and validations for this order form.</p>
+        </div>
+    </div>
     <div class="container">
         <div class="header">
             <h1 data-i18n="headerTitle">🐎 Tomahawk Barrel Saddle</h1>
@@ -214,8 +222,26 @@
                             <input type="email" id="email" name="email" required>
                         </div>
                         <div class="form-group textarea-group">
-                            <label for="address"><span data-i18n="addressLabel">Shipping Address</span> <span
+                            <label for="address" class="address-main-label"><span data-i18n="addressLabel">Shipping Address</span> <span
                                     class="required" data-i18n="requiredField">*</span></label>
+                            <div class="postal-code-lookup" id="postalCodeLookup">
+                                    <div class="address-lookup-grid">
+                                        <div class="form-group address-postal-group">
+                                            <label for="postalCode" class="address-grid-label"><span data-i18n="addressLabel">Shipping Address</span> <span
+                                                    class="required" data-i18n="requiredField">*</span></label>
+                                            <input type="text" id="postalCode" name="postalCode" inputmode="numeric"
+                                                data-i18n="postalCodePlaceholder" placeholder="00000-000">
+                                        </div>
+                                        <div class="form-group address-number-group">
+                                            <label for="addressNumber" data-i18n="addressNumberLabel">Number</label>
+                                            <input type="text" id="addressNumber" name="addressNumber" required
+                                                data-i18n="addressNumberPlaceholder" placeholder="House number">
+                                        </div>
+                                    </div>
+                                    <small class="lookup-status" id="postalCodeStatus" data-i18n="postalCodeHelper">
+                                        For Brazilian addresses, enter the CEP to auto-fill the shipping address.
+                                    </small>
+                            </div>
                             <textarea id="address" name="address" required required data-i18n="addressPlaceholder"
                                 placeholder="Complete shipping address"></textarea>
                         </div>
@@ -1180,7 +1206,7 @@
                     </div>
 
                     <div class="form-group" id="leatherColor">
-                        <h2>Plain Parts</h2>
+                        <h2 data-i18n="plainPartsSection">Plain Parts</h2>
                         <label><span data-i18n="leatherColorLabel">Leather Color</span> <span class="required"
                                 data-i18n="requiredField">*</span></label>
                         <div class="checkbox-grid" data-i18n-radio="leatherColor">
@@ -1267,9 +1293,9 @@
                     </div>
 
                     <div class="form-group">
-                        <h2>Tooled Parts</h2>
+                        <h2 data-i18n="tooledPartsSection">Tooled Parts</h2>
                         <div id="tooledPartsGroup" class="form-group">
-                            <label><span>Leather Color - Tooled</span> <span class="required"
+                            <label><span data-i18n="leatherColorTooledLabel">Leather Color - Tooled</span> <span class="required"
                                     data-i18n="requiredField">*</span></label>
                             <div class="checkbox-grid">
                                 <div class="checkbox-item">
@@ -1339,12 +1365,12 @@
                             </div>
                         </div>
 
-                        <h3>General Tooling</h3>
+                        <h3 data-i18n="generalToolingSection">General Tooling</h3>
 
                         <div class="form-group">
-                            <label><span>Tooling Pattern</span> <span class="required"
+                            <label><span data-i18n="toolingPatternLabel">Tooling Pattern</span> <span class="required"
                                     data-i18n="requiredField">*</span></label>
-                            <div class="checkbox-grid">
+                            <div class="checkbox-grid" data-i18n-radio="toolingPattern">
                                 <div class="checkbox-item">
                                     <input type="radio" id="toolingNone" name="toolingPattern" required value="None">
                                     <label for="toolingNone">
@@ -1635,17 +1661,17 @@
                                 </div>
                             </div>
                         </div>
-                        <h3>Border Tooling</h3>
+                        <h3 data-i18n="borderToolingSection">Border Tooling</h3>
                         <div class="form-group">
-                            <label><span>Tooling Pattern - Border</span> <span class="required"
+                            <label><span data-i18n="toolingPatternBorderLabel">Tooling Pattern - Border</span> <span class="required"
                                     data-i18n="requiredField">*</span></label>
-                            <div class="checkbox-grid">
+                            <div class="checkbox-grid" data-i18n-radio="toolingPatternBorder">
                                 <div class="checkbox-item">
                                     <input type="radio" id="borderNone" name="toolingPatternBorder" required
                                         value="None">
                                     <label for="borderNone">
                                         <div class="no-image-placeholder">
-                                            None
+                                            <span data-i18n="noneOption">None</span>
                                         </div>
                                     </label>
                                 </div>
@@ -1955,7 +1981,7 @@
                                 color: #666;
                             }
                         </style>
-                        <label for="buckstitchColoer">Buck Stitching Color</label>
+                        <label for="buckstitchColoer" data-i18n="buckStitchColorLabel">Buck Stitching Color</label>
                         <div class="color-palette">
                             <span class="color-dot" data-value="519 Branco" title="519 Branco"
                                 style="background:white;"></span>
@@ -2130,7 +2156,7 @@
 
 
                     <div class="form-group">
-                        <label><span>Back of Skirt</span> <span class="required"
+                        <label><span data-i18n="backOfSkirtLabel">Back of Skirt</span> <span class="required"
                                 data-i18n="requiredField">*</span></label>
                         <div class="checkbox-grid">
                             <div class="checkbox-item">
@@ -2152,9 +2178,9 @@
                         </div>
                     </div>
 
-                    <h3>Conchos</h3>
+                    <h3 data-i18n="conchosLabel">Conchos</h3>
                     <div class="form-group">
-                        <label><span>Conchos Option</span> <span class="required"
+                        <label><span data-i18n="conchosLabel">Conchos Option</span> <span class="required"
                                 data-i18n="requiredField">*</span></label>
                         <div class="checkbox-grid col3">
                             <div class="checkbox-item">
@@ -3088,12 +3114,12 @@
                             <div class="checkbox-grid" data-i18n-radio="shippingMethod">
                                 <div class="checkbox-item">
                                     <input type="radio" id="localPickup" name="shippingMethod" value="Local Pickup">
-                                    <label for="localPickup">Local Pickup</label>
+                                    <label for="localPickup" data-i18n="localPickupLabel">Local Pickup</label>
                                 </div>
                                 <div class="checkbox-item">
                                     <input type="radio" id="shipToAddress" name="shippingMethod"
                                         value="Ship to Address">
-                                    <label for="shipToAddress">Ship to Address Above</label>
+                                    <label for="shipToAddress" data-i18n="shipToAddressLabel">Ship to Address Above</label>
                                 </div>
                             </div>
                         </div>
@@ -3103,31 +3129,31 @@
                             <div class="checkbox-grid" data-i18n-radio="paymentMethod">
                                 <div class="checkbox-item">
                                     <input type="radio" id="paypal" name="paymentMethod" value="PayPal">
-                                    <label for="paypal">PayPal</label>
+                                    <label for="paypal" data-i18n="paypalLabel">PayPal</label>
                                 </div>
                                 <div class="checkbox-item">
                                     <input type="radio" id="venmo" name="paymentMethod" value="Venmo">
-                                    <label for="venmo">Venmo</label>
+                                    <label for="venmo" data-i18n="venmoLabel">Venmo</label>
                                 </div>
                                 <div class="checkbox-item">
                                     <input type="radio" id="etransfer" name="paymentMethod" value="e-Transfer">
-                                    <label for="etransfer">e-Transfer</label>
+                                    <label for="etransfer" data-i18n="etransferLabel">e-Transfer</label>
                                 </div>
                                 <div class="checkbox-item">
                                     <input type="radio" id="creditCard" name="paymentMethod" value="Credit Card">
-                                    <label for="creditCard">Credit Card</label>
+                                    <label for="creditCard" data-i18n="creditCardLabel">Credit Card</label>
                                 </div>
                                 <div class="checkbox-item">
                                     <input type="radio" id="otherPayment" name="paymentMethod" value="Other">
-                                    <label for="otherPayment">Other</label>
+                                    <label for="otherPayment" data-i18n="otherLabel">Other</label>
                                 </div>
                             </div>
                         </div>
 
                         <div class="form-group">
-                            <label for="otherPaymentMethod">Other Payment Method (if applicable)</label>
+                            <label for="otherPaymentMethod" data-i18n="otherPaymentMethodLabel">Other Payment Method (if applicable)</label>
                             <input type="text" id="otherPaymentMethod" name="otherPaymentMethod"
-                                placeholder="Specify payment method">
+                                data-i18n="otherPaymentPlaceholder" placeholder="Specify payment method">
                         </div>
                     </div>
 
@@ -3155,10 +3181,28 @@
     <script>
         // Initialize the form manager after DOM is loaded
         $(document).ready(function () {
+            const applyPhoneMask = (language) => {
+                const isPortuguese = String(language || document.documentElement.lang || 'en').startsWith('pt');
+                const mask = isPortuguese ? "(99) 99999-9999" : "(999) 999-9999";
+
+                if ($("#phone")[0] && $("#phone")[0].inputmask) {
+                    $("#phone").inputmask('remove');
+                }
+
+                $("#phone").inputmask(mask, {
+                    "clearIncomplete": true
+                });
+            };
+
             new SaddleFormManager();
-            // Aplica máscara no campo de telefone
-            $("#phone").inputmask("(999) 999-9999", {
-                "clearIncomplete": true
+
+            applyPhoneMask(document.documentElement.lang);
+            $("#postalCode").inputmask("99999-999", {
+                "clearIncomplete": false
+            });
+
+            document.addEventListener('languageChanged', (event) => {
+                applyPhoneMask(event.detail?.language);
             });
         });
     </script>

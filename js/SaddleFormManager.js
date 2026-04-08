@@ -4,12 +4,15 @@ class SaddleFormManager {
         this.$form = $('#saddleForm');
         this.currentBuild = null;
         this.autoSaveInterval = null;
+        window.saddleFormManager = this;
 
         this.init();
     }
 
     init() {
         this.setupEventListeners();
+        this.initializePostalCodeLookup();
+        this.initializeStudsImageExperience();
         this.hideAllDynamicSections();
         this.hideAllRiggings();
     }
@@ -149,6 +152,273 @@ class SaddleFormManager {
 
     }
 
+    initializePostalCodeLookup() {
+        this.togglePostalCodeLookupVisibility();
+
+        const $postalCode = $('#postalCode');
+        const $lookupButton = $('#lookupPostalCode');
+        const $addressNumber = $('#addressNumber');
+
+        if (!$postalCode.length) {
+            return;
+        }
+
+        if ($lookupButton.length) {
+            $lookupButton.on('click', async () => {
+                await this.lookupPostalCode();
+            });
+        }
+
+        $postalCode.on('blur', async () => {
+            const cep = $postalCode.val().replace(/\D/g, '');
+            if (cep.length === 8) {
+                await this.lookupPostalCode();
+            }
+        });
+
+        $addressNumber.on('input', () => {
+            this.syncAddressFromPostalLookup();
+        });
+
+        document.addEventListener('languageChanged', () => {
+            this.togglePostalCodeLookupVisibility();
+        });
+    }
+
+    initializeStudsImageExperience() {
+        this.ensureStudsImageModal();
+        this.closeStudsImageModal();
+        this.decorateStudsImageCards();
+
+        $(window).on('resize', () => {
+            this.decorateStudsImageCards();
+        });
+
+        $(document).on('click', '.studs-zoom-trigger', (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const $card = $(event.currentTarget).closest('.checkbox-item');
+            const $image = $card.find('.option-image').first();
+
+            if (!$image.length) {
+                return;
+            }
+
+            this.openStudsImageModal($image.attr('src'), $image.attr('alt') || 'Studs preview');
+        });
+
+        $(document).on('click', '#studsImageModal, #studsImageModalClose', (event) => {
+            if (event.target.id === 'studsImageModalClose' || event.target.id === 'studsImageModal') {
+                this.closeStudsImageModal();
+            }
+        });
+
+        $(document).on('keydown', (event) => {
+            if (event.key === 'Escape') {
+                this.closeStudsImageModal();
+            }
+        });
+    }
+
+    decorateStudsImageCards() {
+        const $studsCards = $('[data-i18n-radio="studs"] .checkbox-item, [data-i18n-radio="studsColors"] .checkbox-item');
+
+        $studsCards.each((_, element) => {
+            const $card = $(element);
+            const $image = $card.find('.option-image').first();
+
+            if (!$image.length) {
+                $card.removeClass('studs-image-card');
+                $card.find('.studs-zoom-trigger').remove();
+                return;
+            }
+
+            $card.addClass('studs-image-card');
+
+            if (!$card.find('.studs-zoom-trigger').length) {
+                const altText = $image.attr('alt') || 'Studs preview';
+                $card.append(`
+                    <button type="button" class="studs-zoom-trigger" aria-label="Expand ${altText}">
+                        &#128269;
+                    </button>
+                `);
+            }
+        });
+    }
+
+    ensureStudsImageModal() {
+        if ($('#studsImageModal').length) {
+            return;
+        }
+
+        $('body').append(`
+            <div class="studs-image-modal" id="studsImageModal" hidden aria-hidden="true">
+                <div class="studs-image-dialog" role="dialog" aria-modal="true" aria-label="Studs image preview">
+                    <button type="button" class="studs-image-modal-close" id="studsImageModalClose" aria-label="Close image preview">×</button>
+                    <img id="studsImageModalImg" src="" alt="">
+                </div>
+            </div>
+        `);
+    }
+
+    openStudsImageModal(src, alt) {
+        const $modal = $('#studsImageModal');
+        $('#studsImageModalImg').attr({
+            src,
+            alt
+        });
+
+        $modal.removeAttr('hidden').attr('aria-hidden', 'false');
+        $('body').addClass('studs-image-modal-open');
+    }
+
+    closeStudsImageModal() {
+        $('#studsImageModal').attr({
+            hidden: 'hidden',
+            'aria-hidden': 'true'
+        });
+        $('#studsImageModalImg').attr({
+            src: '',
+            alt: ''
+        });
+        $('body').removeClass('studs-image-modal-open');
+    }
+
+    togglePostalCodeLookupVisibility() {
+        const isPortuguese = (document.documentElement.lang || '').startsWith('pt');
+        const $lookupWrapper = $('#postalCodeLookup');
+        const $postalCode = $('#postalCode');
+        const $lookupButton = $('#lookupPostalCode');
+        const $addressNumber = $('#addressNumber');
+
+        if (!$lookupWrapper.length) {
+            return;
+        }
+
+        $lookupWrapper.toggle(isPortuguese);
+        $postalCode.prop('disabled', !isPortuguese);
+        if ($lookupButton.length) {
+            $lookupButton.prop('disabled', !isPortuguese);
+        }
+        $addressNumber.prop('disabled', !isPortuguese);
+        $addressNumber.prop('required', isPortuguese);
+    }
+
+    async lookupPostalCode() {
+        const $postalCode = $('#postalCode');
+        const $lookupButton = $('#lookupPostalCode');
+        const cep = $postalCode.val().replace(/\D/g, '');
+
+        if (!cep) {
+            this.setPostalCodeStatus(this.getPostalCodeText('postalCodeHelper'), 'info');
+            return;
+        }
+
+        if (!/^\d{8}$/.test(cep)) {
+            this.setPostalCodeStatus(this.getPostalCodeText('postalCodeInvalid'), 'error');
+            return;
+        }
+
+        if ($lookupButton.length) {
+            $lookupButton.prop('disabled', true);
+        }
+        this.setPostalCodeStatus(this.getPostalCodeText('postalCodeSearching'), 'info');
+
+        try {
+            const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+            const data = await response.json();
+
+            if (!response.ok || data.erro) {
+                this.setPostalCodeStatus(this.getPostalCodeText('postalCodeNotFound'), 'error');
+                return;
+            }
+
+            this.postalLookupData = {
+                ...data,
+                postalCode: cep.replace(/(\d{5})(\d{3})/, '$1-$2')
+            };
+            this.syncAddressFromPostalLookup();
+
+            this.setPostalCodeStatus(this.getPostalCodeText('postalCodeSuccess'), 'success');
+        } catch (error) {
+            console.error('Postal code lookup failed:', error);
+            this.setPostalCodeStatus(this.getPostalCodeText('postalCodeError'), 'error');
+        } finally {
+            if ($lookupButton.length) {
+                $lookupButton.prop('disabled', false);
+            }
+        }
+    }
+
+    syncAddressFromPostalLookup() {
+        const $address = $('#address');
+        const $addressNumber = $('#addressNumber');
+
+        if (!this.postalLookupData || !$address.length) {
+            return;
+        }
+
+        const isPortuguese = (document.documentElement.lang || '').startsWith('pt');
+        const number = ($addressNumber.val() || '').trim();
+
+        const streetLine = isPortuguese
+            ? [number, this.postalLookupData.logradouro].filter(Boolean).join(' - ')
+            : this.postalLookupData.logradouro;
+
+        const addressLines = [
+            streetLine,
+            this.postalLookupData.bairro,
+            [this.postalLookupData.localidade, this.postalLookupData.uf].filter(Boolean).join(' - '),
+            `CEP: ${this.postalLookupData.postalCode}`
+        ].filter(Boolean);
+
+        $address.val(addressLines.join('\n')).trigger('input').trigger('change');
+        $address.data('autofilledByPostalCode', true);
+    }
+
+    setPostalCodeStatus(message, type = 'info') {
+        const $status = $('#postalCodeStatus');
+        if (!$status.length) return;
+
+        $status
+            .text(message)
+            .removeClass('status-success status-error status-info')
+            .addClass(`status-${type}`);
+    }
+
+    getPostalCodeText(key) {
+        const i18nManager = window.i18nManager;
+        const translated = i18nManager && typeof i18nManager.getTranslation === 'function'
+            ? i18nManager.getTranslation(key)
+            : null;
+
+        if (translated) {
+            return translated;
+        }
+
+        const isPortuguese = (document.documentElement.lang || '').startsWith('pt');
+        const fallbackTexts = isPortuguese
+            ? {
+                postalCodeHelper: 'Para endereços no Brasil, informe o CEP para preencher o endereço automaticamente.',
+                postalCodeInvalid: 'Informe um CEP válido com 8 dígitos.',
+                postalCodeSearching: 'Buscando endereço pelo CEP...',
+                postalCodeNotFound: 'CEP não encontrado.',
+                postalCodeSuccess: 'Endereço preenchido com base no CEP. Agora falta informar o número.',
+                postalCodeError: 'Não foi possível consultar o CEP agora.'
+            }
+            : {
+                postalCodeHelper: 'For Brazilian addresses, enter the CEP to auto-fill the shipping address.',
+                postalCodeInvalid: 'Enter a valid CEP with 8 digits.',
+                postalCodeSearching: 'Looking up the address...',
+                postalCodeNotFound: 'CEP not found.',
+                postalCodeSuccess: 'Address filled from the CEP. Review the details and add any complement if needed.',
+                postalCodeError: 'Unable to look up the CEP right now.'
+            };
+
+        return fallbackTexts[key] || '';
+    }
+
     hideAllDynamicSections() {
         const sectionsToHide = [
             '#hybridStyleGroup',
@@ -211,13 +481,16 @@ class SaddleFormManager {
             '#leatherColor',
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).show();
+            $(sectionId).show().removeClass('hidden');
         });
 
         // Enable tooling pattern options for Full Leather
         const $toolingPatternInputs = $('input[name="toolingPattern"]');
         const $toolingPatternItems = $toolingPatternInputs.closest('.checkbox-item');
+        const $toolingPatternBorderInputs = $('input[name="toolingPatternBorder"]');
+        const $toolingPatternBorderItems = $toolingPatternBorderInputs.closest('.checkbox-item');
         this.enableField($toolingPatternItems);
+        this.enableField($toolingPatternBorderItems);
 
         // Atualizar estado da opção "None" baseado no Tooled Coverage atual
         this.updateToolingPatternNoneOption();
@@ -240,13 +513,16 @@ class SaddleFormManager {
             '#neopreneColorGroup'
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).show();
+            $(sectionId).show().removeClass('hidden');
         });
 
         // Enable tooling pattern options for Hybrid
         const $toolingPatternInputs = $('input[name="toolingPattern"]');
         const $toolingPatternItems = $toolingPatternInputs.closest('.checkbox-item');
+        const $toolingPatternBorderInputs = $('input[name="toolingPatternBorder"]');
+        const $toolingPatternBorderItems = $toolingPatternBorderInputs.closest('.checkbox-item');
         this.enableField($toolingPatternItems);
+        this.enableField($toolingPatternBorderItems);
 
         // Atualizar estado da opção "None" baseado no Tooled Coverage atual
         this.updateToolingPatternNoneOption();
@@ -261,7 +537,7 @@ class SaddleFormManager {
             '#neopreneColorGroup'
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).show();
+            $(sectionId).show().removeClass('hidden');
         });
 
         console.log('Seções de Neoprene Type e Neoprene Color ativadas para Full Neoprene');
@@ -305,7 +581,7 @@ class SaddleFormManager {
             }
         }
 
-        if (saddleBuild === 'Full Neoprene') {
+        else if (saddleBuild === 'Full Neoprene') {
             this.showRiggings(riggingNeoprene);
         }
     }
