@@ -3201,19 +3201,24 @@
                 const isPortuguese = String(language || document.documentElement.lang || 'en').startsWith('pt');
                 const $phone = $("#phone");
                 const currentDigits = ($phone.val() || '').replace(/\D/g, '');
-                const masks = isPortuguese
-                    ? ["(99) 99999-9999", "(99) 9999-9999", "(999) 999-9999"]
-                    : ["(999) 999-9999", "(99) 99999-9999", "(99) 9999-9999"];
 
                 if ($phone[0] && $phone[0].inputmask) {
                     $phone.inputmask('remove');
                 }
 
-                $phone.inputmask({
-                    mask: masks,
-                    keepStatic: false,
-                    clearIncomplete: true
-                });
+                if (isPortuguese) {
+                    // PT: detecta fixo (8 dígitos) vs celular (9 dígitos) dinamicamente
+                    $phone.inputmask({
+                        mask: ['(99) 9999-9999', '(99) 99999-9999'],
+                        keepStatic: true,
+                        clearIncomplete: true
+                    });
+                } else {
+                    // EN: formato norte-americano fixo
+                    $phone.inputmask('(999) 999-9999', {
+                        clearIncomplete: true
+                    });
+                }
 
                 if (currentDigits && $phone[0] && $phone[0].inputmask) {
                     $phone[0].inputmask.setValue(currentDigits);
