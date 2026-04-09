@@ -466,23 +466,45 @@ class PDFGenerator {
   }
 
   addHeader() {
+    const pageW = 210;
+    const headerH = 38;
+
+    // Background dark leather
+    this.doc.setFillColor(75, 36, 18);
+    this.doc.rect(0, 0, pageW, headerH, 'F');
+
+    // Gold accent stripe at bottom of header
+    this.doc.setFillColor(201, 160, 106);
+    this.doc.rect(0, headerH - 2.5, pageW, 2.5, 'F');
+
+    // Title in gold
+    this.doc.setTextColor(247, 213, 141);
     this.doc.setFontSize(20);
     this.doc.setFont(undefined, 'bold');
-    this.doc.text(this.getTranslation('title'), 105, this.yPosition, { align: 'center' });
+    this.doc.text(this.getTranslation('title'), pageW / 2, 14, { align: 'center' });
 
-    this.yPosition += 10;
-    this.doc.setFontSize(14);
-    this.doc.setFont(undefined, 'normal');
-    this.doc.text(this.getTranslation('subtitle'), 105, this.yPosition, { align: 'center' });
-
-    this.yPosition += 10;
+    // Subtitle in light cream
+    this.doc.setTextColor(255, 235, 200);
     this.doc.setFontSize(10);
+    this.doc.setFont(undefined, 'normal');
+    this.doc.text(this.getTranslation('subtitle'), pageW / 2, 22, { align: 'center' });
+
+    // Date in muted cream
     const now = new Date();
     const locale = this.language === 'pt' ? 'pt-BR' : 'en-US';
-    this.doc.text(`${this.getTranslation('generated')} ${now.toLocaleDateString(locale)} ${now.toLocaleTimeString(locale)}`, 105, this.yPosition, { align: 'center' });
+    this.doc.setFontSize(8);
+    this.doc.setTextColor(200, 170, 140);
+    this.doc.text(
+      `${this.getTranslation('generated')} ${now.toLocaleDateString(locale)} ${now.toLocaleTimeString(locale)}`,
+      pageW / 2, 30, { align: 'center' }
+    );
 
-    this.yPosition += 20;
-    this.addSectionDivider();
+    // Reset colors
+    this.doc.setTextColor(0, 0, 0);
+    this.doc.setFont(undefined, 'normal');
+    this.doc.setFontSize(10);
+
+    this.yPosition = headerH + 10;
   }
 
   addCustomerInfo() {
@@ -727,128 +749,171 @@ class PDFGenerator {
   }
 
   addFooter() {
+    const footerY = 297 - this.bottomMargin + 4;
+
+    // Gold line above footer
+    this.doc.setDrawColor(124, 67, 34);
+    this.doc.setLineWidth(0.6);
+    this.doc.line(this.leftMargin, footerY - 5, this.rightMargin, footerY - 5);
+
     this.doc.setFontSize(8);
     this.doc.setFont(undefined, 'italic');
-    // Usar altura da página menos margem inferior para posicionar o footer
-    const footerY = 297 - this.bottomMargin; // A4 height is 297mm
+    this.doc.setTextColor(100, 70, 50);
     this.doc.text(this.getTranslation('footerText'), 105, footerY, { align: 'center' });
+
+    // Reset
+    this.doc.setTextColor(0, 0, 0);
+    this.doc.setDrawColor(0, 0, 0);
+    this.doc.setLineWidth(0.2);
   }
 
   addSectionTitle(title) {
-    this.checkPageBreak(18); // Aumentado de 15 para 18
+    this.checkPageBreak(18);
+    const sectionW = this.rightMargin - this.leftMargin;
+    const sectionH = 8;
+
+    // Background bar
+    this.doc.setFillColor(124, 67, 34);
+    this.doc.rect(this.leftMargin, this.yPosition - 5.5, sectionW, sectionH, 'F');
+
+    // Left accent strip (darker)
+    this.doc.setFillColor(75, 36, 18);
+    this.doc.rect(this.leftMargin, this.yPosition - 5.5, 3, sectionH, 'F');
+
+    // Title text in white
+    this.doc.setTextColor(255, 255, 255);
     this.doc.setFont(undefined, 'bold');
-    this.doc.setFontSize(12);
-    this.doc.text(title, this.leftMargin, this.yPosition);
-    this.yPosition += 12; // Aumentado de 10 para 12
+    this.doc.setFontSize(10);
+    this.doc.text(title.toUpperCase(), this.leftMargin + 6, this.yPosition, {});
+
+    // Reset
+    this.doc.setTextColor(0, 0, 0);
     this.doc.setFont(undefined, 'normal');
     this.doc.setFontSize(10);
+
+    this.yPosition += 8;
   }
 
   addDataTable(data) {
     const validData = data.filter(([label, value]) => value);
+    const labelColW = 62;
+    const imgColW = 42;
+    const rowPadV = 3; // vertical padding inside each row
 
     validData.forEach(([label, value, imageData], index) => {
       const hasImage = imageData && imageData !== null;
+      const isMultiImage = hasImage && Array.isArray(imageData);
+      const isSingleImage = hasImage && !isMultiImage;
 
-      // Calcular espaço necessário para texto
-      let requiredSpace = 7; // Espaço base para texto
+      // ── Calculate single image dimensions first (needed for row height) ──
+      let singleImgW = 0, singleImgH = 0, singleBase64 = null, singleFormat = null;
+      if (isSingleImage) {
+        const maxImgW = imgColW - 2;
+        const maxImgH = 28;
+        if (typeof imageData === 'object' && imageData.base64) {
+          singleBase64 = imageData.base64;
+          const d = this.calculateImageDimensions(imageData.width, imageData.height, maxImgW, maxImgH);
+          singleImgW = d.width;
+          singleImgH = d.height;
+        } else {
+          singleBase64 = imageData;
+          singleImgW = maxImgW;
+          singleImgH = maxImgH;
+        }
+        singleFormat = singleBase64.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+      }
 
-      this.checkPageBreak(requiredSpace);
+      // ── Calculate text dimensions ──
+      const valueColW = isSingleImage
+        ? (this.rightMargin - this.leftMargin - labelColW - imgColW)
+        : (this.rightMargin - this.leftMargin - labelColW);
+      const splitValue = this.doc.splitTextToSize(String(value), valueColW);
+      const textHeight = Math.max(splitValue.length * 5, 6);
 
-      // Adicionar texto (label e value)
+      // ── Row height ──
+      const contentH = isSingleImage
+        ? Math.max(textHeight, singleImgH)
+        : textHeight;
+      const rowH = contentH + rowPadV * 2;
+
+      this.checkPageBreak(rowH + 2);
+
+      // ── Alternating row background ──
+      if (index % 2 === 0) {
+        this.doc.setFillColor(250, 246, 242);
+        this.doc.rect(this.leftMargin, this.yPosition - rowPadV, this.rightMargin - this.leftMargin, rowH, 'F');
+      }
+
+      // ── Left accent dot ──
+      this.doc.setFillColor(201, 160, 106);
+      this.doc.rect(this.leftMargin, this.yPosition - rowPadV, 2, rowH, 'F');
+
+      const textBaseline = this.yPosition + rowPadV;
+
+      // ── Label ──
       this.doc.setFont(undefined, 'bold');
-      this.doc.text(label, this.leftMargin, this.yPosition);
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(75, 36, 18);
+      this.doc.text(label, this.leftMargin + 4, textBaseline);
+
+      // ── Value ──
       this.doc.setFont(undefined, 'normal');
+      this.doc.setFontSize(9);
+      this.doc.setTextColor(50, 50, 50);
+      this.doc.text(splitValue, this.leftMargin + labelColW, textBaseline);
 
-      const splitValue = this.doc.splitTextToSize(value, this.rightMargin - this.leftMargin);
-      this.doc.text(splitValue, this.leftMargin + 60, this.yPosition);
-
-      let textHeight = Math.max(7, splitValue.length * 5);
-      this.yPosition += textHeight;
-
-      // Adicionar imagem(ns) ABAIXO do texto se disponível(is)
-      if (hasImage) {
+      // ── Single image on the right ──
+      if (isSingleImage && singleBase64) {
         try {
-          const maxWidth = 50;
-          const maxHeight = 36;
-
-          // Verificar se é um array de imagens (múltiplas seleções)
-          if (Array.isArray(imageData)) {
-            let currentImageX = this.leftMargin + 60; // Começar na mesma posição do texto
-            let maxImageHeight = 0;
-
-            imageData.forEach((singleImageData, index) => {
-              let imageWidth = maxWidth;
-              let imageHeight = maxHeight;
-              let base64Data = singleImageData;
-
-              // Se singleImageData é um objeto com dimensões, calcular proporções corretas
-              if (typeof singleImageData === 'object' && singleImageData.base64) {
-                base64Data = singleImageData.base64;
-                const dimensions = this.calculateImageDimensions(
-                  singleImageData.width,
-                  singleImageData.height,
-                  maxWidth,
-                  maxHeight
-                );
-                imageWidth = dimensions.width;
-                imageHeight = dimensions.height;
-              }
-
-              // Verificar se a imagem cabe na linha atual
-              if (currentImageX + imageWidth > this.rightMargin) {
-                // Mover para próxima linha
-                this.yPosition += maxImageHeight + 5;
-                currentImageX = this.leftMargin + 60;
-                maxImageHeight = 0;
-              }
-
-              // Detectar formato da imagem
-              const format = base64Data.startsWith('data:image/png') ? 'PNG' : 'JPEG';
-
-              // Adicionar imagem abaixo do texto
-              this.doc.addImage(base64Data, format, currentImageX, this.yPosition, imageWidth, imageHeight);
-
-              currentImageX += imageWidth + 5; // Espaço entre imagens horizontalmente
-              maxImageHeight = Math.max(maxImageHeight, imageHeight);
-            });
-
-            this.yPosition += maxImageHeight + 8; // Espaço após as imagens
-          } else {
-            // Imagem única
-            let imageWidth = maxWidth;
-            let imageHeight = maxHeight;
-            let base64Data = imageData;
-
-            // Se imageData é um objeto com dimensões, calcular proporções corretas
-            if (typeof imageData === 'object' && imageData.base64) {
-              base64Data = imageData.base64;
-              const dimensions = this.calculateImageDimensions(
-                imageData.width,
-                imageData.height,
-                maxWidth,
-                maxHeight
-              );
-              imageWidth = dimensions.width;
-              imageHeight = dimensions.height;
-            }
-
-            const imageX = this.leftMargin + 60; // Mesma posição do texto
-            const imageY = this.yPosition; // Logo abaixo do texto
-
-            // Detectar formato da imagem
-            const format = base64Data.startsWith('data:image/png') ? 'PNG' : 'JPEG';
-
-            // Adicionar imagem abaixo do texto
-            this.doc.addImage(base64Data, format, imageX, imageY, imageWidth, imageHeight);
-            this.yPosition += imageHeight + 8; // Espaço após a imagem
-          }
-        } catch (error) {
-          console.warn('Erro ao adicionar imagem ao PDF:', error);
+          const imgX = this.rightMargin - singleImgW - 1;
+          const imgY = this.yPosition - rowPadV + (rowH - singleImgH) / 2;
+          this.doc.addImage(singleBase64, singleFormat, imgX, imgY, singleImgW, singleImgH);
+        } catch (e) {
+          console.warn('Erro ao adicionar imagem ao PDF:', e);
         }
       }
 
-      // Adicionar linha simples entre opções (exceto na última)
+      // Reset colors
+      this.doc.setTextColor(0, 0, 0);
+      this.doc.setFont(undefined, 'normal');
+      this.doc.setFontSize(10);
+
+      this.yPosition += rowH;
+
+      // ── Multiple images below the row ──
+      if (isMultiImage) {
+        const maxImgW = 38;
+        const maxImgH = 28;
+        let currentX = this.leftMargin + labelColW;
+        let maxLineH = 0;
+        this.checkPageBreak(maxImgH + 6);
+
+        imageData.forEach((singleImageData) => {
+          let imgW = maxImgW, imgH = maxImgH, b64 = singleImageData;
+          if (typeof singleImageData === 'object' && singleImageData.base64) {
+            b64 = singleImageData.base64;
+            const d = this.calculateImageDimensions(singleImageData.width, singleImageData.height, maxImgW, maxImgH);
+            imgW = d.width; imgH = d.height;
+          }
+          if (currentX + imgW > this.rightMargin) {
+            this.yPosition += maxLineH + 3;
+            currentX = this.leftMargin + labelColW;
+            maxLineH = 0;
+            this.checkPageBreak(maxImgH + 4);
+          }
+          try {
+            const fmt = b64.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+            this.doc.addImage(b64, fmt, currentX, this.yPosition, imgW, imgH);
+          } catch (e) {
+            console.warn('Erro ao adicionar imagem ao PDF:', e);
+          }
+          currentX += imgW + 4;
+          maxLineH = Math.max(maxLineH, imgH);
+        });
+        this.yPosition += maxLineH + 5;
+      }
+
+      // ── Option divider (except last row) ──
       if (index < validData.length - 1) {
         this.addOptionDivider();
       }
@@ -856,18 +921,23 @@ class PDFGenerator {
   }
 
   addSectionDivider() {
-    this.checkPageBreak(20);
-    // Linha dupla para seções principais
+    this.checkPageBreak(16);
+    this.yPosition += 4;
+    this.doc.setDrawColor(201, 160, 106);
+    this.doc.setLineWidth(0.6);
     this.doc.line(this.leftMargin, this.yPosition, this.rightMargin, this.yPosition);
-    this.doc.line(this.leftMargin, this.yPosition + 2, this.rightMargin, this.yPosition + 2);
-    this.yPosition += 20; // Aumentado de 15 para 20
+    this.doc.setDrawColor(0, 0, 0);
+    this.doc.setLineWidth(0.2);
+    this.yPosition += 12;
   }
 
   addOptionDivider() {
-    this.checkPageBreak(10);
-    // Linha simples para separar opções individuais - comprimento total da página
-    this.doc.line(this.leftMargin, this.yPosition, this.rightMargin, this.yPosition);
-    this.yPosition += 10; // Aumentado de 8 para 10
+    this.checkPageBreak(8);
+    this.doc.setDrawColor(225, 210, 195);
+    this.doc.setLineWidth(0.2);
+    this.doc.line(this.leftMargin + 4, this.yPosition, this.rightMargin - 4, this.yPosition);
+    this.doc.setDrawColor(0, 0, 0);
+    this.yPosition += 7;
   }
 
   checkPageBreak(requiredSpace) {

@@ -13,6 +13,10 @@
     <!-- Cache-busting for CSS files -->
     <script>
         const cacheVersion = Date.now();
+        const preferredLanguage = localStorage.getItem('preferredLanguage');
+        if (preferredLanguage === 'pt' || preferredLanguage === 'en') {
+            document.documentElement.lang = preferredLanguage;
+        }
         document.write('<link rel="stylesheet" href="css/i18n.css?v=' + cacheVersion + '">');
         document.write('<link rel="stylesheet" href="css/wizard.css?v=' + cacheVersion + '">');
     </script>
@@ -957,7 +961,7 @@
                     <div id="seatOptionsGroup" class="form-group">
                         <label><span data-i18n="seatOptionsLabel">Seat Options</span> <span class="required"
                                 data-i18n="requiredField">*</span></label>
-                        <div class="checkbox-grid col3" data-i18n-radio="seatOptions">
+                        <div class="checkbox-grid col5" data-i18n-radio="seatOptions">
                             <div class="checkbox-item">
                                 <input type="radio" id="accent01" name="seatOptions" value="Suede 01 Turquoise Green">
                                 <label for="accent01">
@@ -2033,6 +2037,8 @@
                                     dot.classList.toggle('selected');
                                     // Atualiza valor no hidden input
                                     hiddenInput.value = dot.classList.contains('selected') ? dot.dataset.value : '';
+                                    hiddenInput.dispatchEvent(new Event('input', { bubbles: true }));
+                                    hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
                                 });
                             });
                         </script>
@@ -2182,7 +2188,7 @@
                     <div class="form-group">
                         <label><span data-i18n="conchosLabel">Conchos Option</span> <span class="required"
                                 data-i18n="requiredField">*</span></label>
-                        <div class="checkbox-grid col3">
+                        <div class="checkbox-grid col5">
                             <div class="checkbox-item">
                                 <input type="radio" id="concho001" name="conchos" required value="1">
                                 <label for="concho001">
@@ -3181,28 +3187,57 @@
     <script>
         // Initialize the form manager after DOM is loaded
         $(document).ready(function () {
-            const applyPhoneMask = (language) => {
-                const isPortuguese = String(language || document.documentElement.lang || 'en').startsWith('pt');
-                const mask = isPortuguese ? "(99) 99999-9999" : "(999) 999-9999";
-
-                if ($("#phone")[0] && $("#phone")[0].inputmask) {
-                    $("#phone").inputmask('remove');
+            const getCurrentLanguage = () => {
+                const savedLanguage = localStorage.getItem('preferredLanguage');
+                if (savedLanguage === 'pt' || savedLanguage === 'en') {
+                    return savedLanguage;
                 }
 
-                $("#phone").inputmask(mask, {
-                    "clearIncomplete": true
-                });
+                const documentLanguage = document.documentElement.lang || 'en';
+                return String(documentLanguage).startsWith('pt') ? 'pt' : 'en';
             };
 
-            new SaddleFormManager();
+            const applyPhoneMask = (language) => {
+                const isPortuguese = String(language || document.documentElement.lang || 'en').startsWith('pt');
+                const $phone = $("#phone");
+                const currentDigits = ($phone.val() || '').replace(/\D/g, '');
+                const masks = isPortuguese
+                    ? ["(99) 99999-9999", "(99) 9999-9999", "(999) 999-9999"]
+                    : ["(999) 999-9999", "(99) 99999-9999", "(99) 9999-9999"];
 
-            applyPhoneMask(document.documentElement.lang);
+                if ($phone[0] && $phone[0].inputmask) {
+                    $phone.inputmask('remove');
+                }
+
+                $phone.inputmask({
+                    mask: masks,
+                    keepStatic: false,
+                    clearIncomplete: true
+                });
+
+                if (currentDigits && $phone[0] && $phone[0].inputmask) {
+                    $phone[0].inputmask.setValue(currentDigits);
+                }
+            };
+
+            applyPhoneMask(getCurrentLanguage());
             $("#postalCode").inputmask("99999-999", {
                 "clearIncomplete": false
             });
+            window.saddleFormManager = new SaddleFormManager();
+
+            const updatePdfButtons = (language) => {
+                const isPortuguese = String(language || document.documentElement.lang || 'en').startsWith('pt');
+                document.getElementById('generatePdfEn').style.display = isPortuguese ? 'none' : '';
+                document.getElementById('generatePdfPt').style.display = isPortuguese ? '' : 'none';
+            };
+
+            // Apply on load
+            updatePdfButtons(getCurrentLanguage());
 
             document.addEventListener('languageChanged', (event) => {
                 applyPhoneMask(event.detail?.language);
+                updatePdfButtons(event.detail?.language);
             });
         });
     </script>

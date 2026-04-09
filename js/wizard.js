@@ -293,9 +293,39 @@ class WizardManager {
             <span class="wizard-hero-note-label">${this._t('heroNoteLabel')}</span>
             <strong id="wizardCurrentStepTitle">${this._getStepLabel(this.steps[0])}</strong>
           </div>
+          <button type="button" id="wizardResetBtn" class="wizard-reset-btn" title="${this._t('resetTitle')}">
+            ${this._t('resetButton')}
+          </button>
         </div>
       `);
+
+      $(document).on('click', '#wizardResetBtn', () => this._confirmReset());
     }
+  }
+
+  _confirmReset() {
+    const msg = this._isPortugueseUI()
+      ? 'Tem certeza que deseja reiniciar? Todas as escolhas serão apagadas.'
+      : 'Are you sure you want to reset? All choices will be cleared.';
+    if (!confirm(msg)) return;
+
+    // Clear localStorage
+    localStorage.removeItem('saddleFormData');
+
+    // Reset all form fields
+    this.$form[0].reset();
+
+    // Reset dynamic sections and required fields via form manager
+    const fm = window.saddleFormManager;
+    if (fm) {
+      if (typeof fm.hideAllDynamicSections === 'function') fm.hideAllDynamicSections();
+      if (typeof fm.hideAllRiggings === 'function') fm.hideAllRiggings();
+      if (typeof fm.updateRequiredFields === 'function') fm.updateRequiredFields();
+    }
+
+    // Reset to step 1
+    this.currentStep = 1;
+    this._showStep(1);
   }
 
   _addNavButtons() {
@@ -326,7 +356,12 @@ class WizardManager {
     $(document).on('click', '.wizard-step-nav', (event) => {
       const targetStep = parseInt($(event.currentTarget).data('step'), 10);
       this._closeMobileSheet();
-      if (targetStep > this.currentStep && !this._attemptAdvance(this.currentStep)) return;
+      // Forward navigation: validate current step and move only one step ahead
+      if (targetStep > this.currentStep) {
+        if (!this._attemptAdvance(this.currentStep)) return;
+        this._showStep(this.currentStep + 1);
+        return;
+      }
       this._showStep(targetStep);
     });
 
@@ -964,6 +999,8 @@ class WizardManager {
     $('.summary-stat').eq(1).find('span').text(this._t('summaryCurrentFocus'));
     $('.btn-wiz-prev').text(this._t('prevButton'));
     $('.btn-wiz-next').text(this._t('nextButton'));
+    $('.wizard-hero-note-label').text(this._t('heroNoteLabel'));
+    $('#wizardResetBtn').text(this._t('resetButton')).attr('title', this._t('resetTitle'));
   }
 
   _getStepLabel(step) {
@@ -1000,6 +1037,8 @@ class WizardManager {
       requiredHint: 'Campos obrigatorios',
       stepChecklist: 'Revise antes de avancar',
       heroNoteLabel: 'Agora em',
+      resetButton: 'Reiniciar',
+      resetTitle: 'Apagar tudo e reiniciar o formulario',
       stepTag: `Etapa ${params.step || ''}`,
       stepOf: `Etapa ${params.current || 1} de ${params.total || this.totalSteps}`
     };
@@ -1025,6 +1064,8 @@ class WizardManager {
       requiredHint: 'Required fields',
       stepChecklist: 'Review before advancing',
       heroNoteLabel: 'Now editing',
+      resetButton: 'Reset',
+      resetTitle: 'Clear all choices and restart the form',
       stepTag: `Step ${params.step || ''}`,
       stepOf: `Step ${params.current || 1} of ${params.total || this.totalSteps}`
     };

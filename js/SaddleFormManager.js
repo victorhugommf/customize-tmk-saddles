@@ -15,6 +15,11 @@ class SaddleFormManager {
         this.initializeStudsImageExperience();
         this.hideAllDynamicSections();
         this.hideAllRiggings();
+        this.setupAutoSave();
+
+        // Wizard already ran before SaddleFormManager (load order in index.html)
+        // so DOM is ready — load saved data directly
+        this.loadSavedData();
     }
 
     // Utility functions for consistent field disabling/enabling
@@ -427,7 +432,7 @@ class SaddleFormManager {
             '#neopreneTypeGroup',
             '#neopreneColorGroup'
         ];
-        sectionsToHide.forEach(sectionId => $(sectionId).addClass('hidden'));
+        sectionsToHide.forEach(sectionId => $(sectionId).css("display","none").removeClass('hidden'));
 
         // Esconder seções de cores inicialmente
         this.hideBuckstitchingColorSection();
@@ -437,7 +442,7 @@ class SaddleFormManager {
         this.updateStudsOptions(null);
     }
 
-    hideSaddleBuildDynamicItems() {
+    hideSaddleBuildDynamicItems(clearValues = true) {
         const sectionsToHide = [
             '#toolingPatternOptions',
             '#tooledCoverage',
@@ -447,15 +452,17 @@ class SaddleFormManager {
             '#neopreneColorGroup'
         ];
         sectionsToHide.forEach(sectionId => {
-            $(sectionId).hide();
-            $(sectionId).find('input[type="radio"]').prop('checked', false);
-            $(sectionId).find('select').val('');
+            $(sectionId).css("display","none");
+            if (clearValues) {
+                $(sectionId).find('input[type="radio"]').prop('checked', false);
+                $(sectionId).find('select').val('');
+            }
         });
     }
 
-    handleSaddleBuildChange(saddleBuild) {
+    handleSaddleBuildChange(saddleBuild, clearValues = true) {
         this.currentBuild = saddleBuild;
-        this.showSectionsForBuild(saddleBuild);
+        this.showSectionsForBuild(saddleBuild, clearValues);
         this.handleRiggingOptions(saddleBuild);
     }
 
@@ -464,8 +471,8 @@ class SaddleFormManager {
     }
 
 
-    showSectionsForBuild(buildType) {
-        this.hideSaddleBuildDynamicItems();
+    showSectionsForBuild(buildType, clearValues = true) {
+        this.hideSaddleBuildDynamicItems(clearValues);
         switch (buildType) {
             case 'Full Leather': this.showFullLeatherSections(); break;
             case 'Hybrid': this.showHybridSections(); break;
@@ -474,14 +481,14 @@ class SaddleFormManager {
     }
 
     showFullLeatherSections() {
-        // Mostrar e reativar a seção de Tooling para Full Leather        
+        // Mostrar e reativar a seção de Tooling para Full Leather
         const sectionsToShow = [
             '#toolingPatternOptions',
             '#tooledCoverage',
             '#leatherColor',
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).show().removeClass('hidden');
+            $(sectionId).css("display","block").removeClass("hidden");
         });
 
         // Enable tooling pattern options for Full Leather
@@ -505,7 +512,7 @@ class SaddleFormManager {
     }
 
     showHybridSections() {
-        // Mostrar seções específicas do Hybrid   
+        // Mostrar seções específicas do Hybrid
         const sectionsToShow = [
             '#hybridStyleGroup',
             '#toolingPatternOptions',
@@ -513,7 +520,7 @@ class SaddleFormManager {
             '#neopreneColorGroup'
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).show().removeClass('hidden');
+            $(sectionId).css("display","block").removeClass("hidden");
         });
 
         // Enable tooling pattern options for Hybrid
@@ -537,7 +544,7 @@ class SaddleFormManager {
             '#neopreneColorGroup'
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).show().removeClass('hidden');
+            $(sectionId).css("display","block").removeClass("hidden");
         });
 
         console.log('Seções de Neoprene Type e Neoprene Color ativadas para Full Neoprene');
@@ -634,9 +641,11 @@ class SaddleFormManager {
     handleGulletChange(e) {
         const $gulletOther = $('#gulletOtherGroup');
         if ($(e.target).val() === 'other') {
-            $gulletOther.show().prop('required', true);
+            $gulletOther.css('display', 'block').removeClass('hidden');
+            $gulletOther.find('#gulletOther').prop('required', true);
         } else {
-            $gulletOther.hide().prop('required', false).val('');
+            $gulletOther.css('display', 'none');
+            $gulletOther.find('#gulletOther').prop('required', false).val('');
         }
         this.updateRequiredFields();
     }
@@ -651,7 +660,7 @@ class SaddleFormManager {
 
         if ($(e.target).val() === 'plain') {
             // Hide tooled parts group
-            $tooledPartsGroup.hide().prop('required', false).val('');
+            $tooledPartsGroup.css('display', 'none').prop('required', false).val('');
 
             // Disable tooling pattern options
             this.disableField($toolingPatternItems, { opacity: '0.4' });
@@ -662,7 +671,7 @@ class SaddleFormManager {
             console.log('Tooling Pattern and Border disabled - Plain selected');
         } else {
             // Show tooled parts group
-            $tooledPartsGroup.show().prop('required', true);
+            $tooledPartsGroup.css('display', 'block').prop('required', true);
 
             // Enable tooling pattern options
             this.enableField($toolingPatternItems);
@@ -738,10 +747,10 @@ class SaddleFormManager {
         const $saddleStringsCheckbox = $('#saddleStrings');
 
         if ($saddleStringsCheckbox.is(':checked')) {
-            $saddleStringQuantityGroup.show();
+            $saddleStringQuantityGroup.css('display', 'block');
             $('#saddleStringQuantity').prop('required', true);
         } else {
-            $saddleStringQuantityGroup.hide();
+            $saddleStringQuantityGroup.css('display', 'none');
             $('#saddleStringQuantity').prop('required', false).val('');
         }
         this.updateRequiredFields();
@@ -789,12 +798,12 @@ class SaddleFormManager {
 
     showBuckstitchingColorSection() {
         const $section = this.getBuckstitchingColorSection();
-        $section.show().removeClass('hidden');
+        $section.css('display', 'block').removeClass('hidden');
     }
 
     hideBuckstitchingColorSection() {
         const $section = this.getBuckstitchingColorSection();
-        $section.hide().addClass('hidden');
+        $section.css('display', 'none');
         // Limpar seleções quando esconder
         $section.find('input[name="buckStitchColor"]').val('');
         $section.find('.color-dot').removeClass('selected');
@@ -802,12 +811,12 @@ class SaddleFormManager {
 
     showStudsColorSection() {
         const $section = this.getStudsColorSection();
-        $section.show().removeClass('hidden');
+        $section.css('display', 'block').removeClass('hidden');
     }
 
     hideStudsColorSection() {
         const $section = this.getStudsColorSection();
-        $section.hide().addClass('hidden');
+        $section.css('display', 'none');
         // Limpar seleções quando esconder
         $section.find('input[name="studsColors"]').prop('checked', false);
     }
@@ -862,6 +871,7 @@ class SaddleFormManager {
 
         // Atualizar progresso
         this.updateProgress();
+        this.persistProgrammaticChanges();
     }
 
     handleFenderHeightRowClick(e) {
@@ -884,6 +894,7 @@ class SaddleFormManager {
 
         // Atualizar progresso
         this.updateProgress();
+        this.persistProgrammaticChanges();
     }
 
     applyStirrupRules(fenderHeight) {
@@ -946,10 +957,10 @@ class SaddleFormManager {
 
     initializeStirrupRules() {
         // Show stirrup measurements section by default
-        $('.stirrup-measurements-section').show();
+        $('.stirrup-measurements-section').css('display', 'block').removeClass('hidden');
 
         // Show all measurement rows initially but disable them
-        $('.size-row').show().addClass('disabled');
+        $('.size-row').css('display', '').addClass('disabled');
 
         // If there's already a fender height selected, apply rules
         const selectedFenderHeight = $('#selectedFenderHeight').val();
@@ -1011,6 +1022,35 @@ class SaddleFormManager {
         }
 
         console.log('Filtered measurement rows - active:', allowedSizes);
+    }
+
+    restoreCustomSelections(data) {
+        if (data.fenderHeight) {
+            $('.fender-size-row').removeClass('selected');
+            $(`.fender-size-row[data-fender-height="${data.fenderHeight}"]`).addClass('selected');
+            this.applyStirrupRules(data.fenderHeight);
+            $('#selectedFenderHeight').val(data.fenderHeight);
+        }
+
+        if (data.stirrups) {
+            $(`input[name="stirrups"][value="${data.stirrups}"]`).prop('checked', true);
+
+            if (data.fenderHeight === '39cm') {
+                this.updateMeasurementsForJuvenile();
+            }
+        }
+
+        if (data.stirrupSize) {
+            $('.size-row').removeClass('selected');
+            $(`.size-row[data-size="${data.stirrupSize}"]`).addClass('selected');
+            $('#selectedStirrupSize').val(data.stirrupSize);
+        }
+
+        if (data.buckStitchColor) {
+            $('.color-dot').removeClass('selected');
+            $(`.color-dot[data-value="${data.buckStitchColor}"]`).addClass('selected');
+            $('#buckStitchColor').val(data.buckStitchColor);
+        }
     }
 
     disableMeasurementsSection() {
@@ -1164,9 +1204,12 @@ class SaddleFormManager {
 
     // Continúa com os demais métodos no mesmo estilo...
     setupAutoSave() {
-        this.autoSaveInterval = setInterval(() => {
-            this.saveFormData();
-        }, 30000); // Auto-save every 30 seconds
+        // Save on every form change (including inputmask keypress)
+        this.$form.on('change input keyup', () => this.saveFormData());
+    }
+
+    persistProgrammaticChanges() {
+        this.saveFormData();
     }
 
     saveFormData() {
@@ -1185,6 +1228,13 @@ class SaddleFormManager {
             }
         });
 
+        // Capture tel/text fields that inputmask might cause serializeArray to skip
+        this.$form.find('input[type="tel"], input[type="text"], input[type="email"], textarea').each(function () {
+            const name = $(this).attr('name');
+            const value = $(this).val();
+            if (name && value) data[name] = value;
+        });
+
         $('input[type="checkbox"]:checked, input[type="radio"]:checked').each(function () {
             const name = $(this).attr('name');
             const value = $(this).val();
@@ -1200,7 +1250,6 @@ class SaddleFormManager {
         });
 
         localStorage.setItem('saddleFormData', JSON.stringify(data));
-        this.showNotification('Form data saved automatically', 'success');
     }
 
     loadSavedData() {
@@ -1219,14 +1268,73 @@ class SaddleFormManager {
                             $el.prop('checked', $el.val() === value);
                         }
                     } else {
-                        $el.val(value);
+                        if ($el[0] && $el[0].inputmask && typeof value === 'string') {
+                            $el[0].inputmask.setValue(value);
+                        } else {
+                            $el.val(value);
+                        }
                     }
                 });
             });
 
+            // Trigger dynamic section updates based on restored values
+            // clearValues=false to avoid wiping restored field selections
             if (data.saddleBuild) {
-                this.handleSaddleBuildChange(data.saddleBuild);
+                this.handleSaddleBuildChange(data.saddleBuild, false);
             }
+            if (data.gulletSize) {
+                $('#gulletSize').trigger('change');
+            }
+            if (data.seatStyle) {
+                $(`input[name="seatStyle"][value="${data.seatStyle}"]`).trigger('change');
+            }
+            if (data.buckstitching) {
+                $(`input[name="buckstitching"][value="${data.buckstitching}"]`).trigger('change');
+            }
+            if (data.tooledCoverage) {
+                $(`input[name="tooledCoverage"][value="${data.tooledCoverage}"]`).trigger('change');
+            }
+            if (data.toolingPattern) {
+                $(`input[name="toolingPattern"][value="${data.toolingPattern}"]`).trigger('change');
+            }
+
+            // Second pass: re-restore values that triggers above may have cleared
+            // (e.g. buckstitching change clears studs, tooledCoverage change may reset others)
+            const fieldsToRestore = ['studs', 'studsColors', 'buckStitchColor', 'toolingPatternBorder',
+                                     'leatherColor', 'leatherColorTooled', 'neopreneColor', 'neopreneType',
+                                     'hybridStyle', 'seatOptions', 'accessoriesGroup', 'conchos',
+                                     'inskirtPlate'];
+            fieldsToRestore.forEach(key => {
+                if (data[key] === undefined) return;
+                const value = data[key];
+                $(`[name="${key}"]`).each(function () {
+                    const $el = $(this);
+                    if ($el.is(':checkbox') || $el.is(':radio')) {
+                        if (Array.isArray(value)) {
+                            $el.prop('checked', value.includes($el.val()));
+                        } else {
+                            $el.prop('checked', $el.val() === value);
+                        }
+                    } else {
+                        if ($el[0] && $el[0].inputmask && typeof value === 'string') {
+                            $el[0].inputmask.setValue(value);
+                        } else {
+                            $el.val(value);
+                        }
+                    }
+                });
+            });
+
+            // Show color sections if selections were restored
+            if (data.buckstitching && data.buckstitching !== 'None') {
+                this.showBuckstitchingColorSection();
+            }
+            if (data.studs && data.studs !== 'None') {
+                this.showStudsColorSection();
+            }
+
+            this.restoreCustomSelections(data);
+            this.updateRequiredFields();
         }
     }
 
@@ -1281,27 +1389,39 @@ class SaddleFormManager {
         const $requiredFields = this.$form.find('[required]');
         const missingFields = [];
         let isValid = true;
-        const self = this; // Salvar referência para usar dentro do each
+        const self = this;
+        const processedRadioNames = new Set();
 
         $requiredFields.each(function () {
             const $field = $(this);
+
+            // Skip invisible fields (other wizard steps, hidden sections)
+            if (!$field.is(':visible')) return;
+
+            // Skip hidden type
+            if (($field.attr('type') || '').toLowerCase() === 'hidden') return;
+
             let fieldName = '';
             let isEmpty = false;
 
             if ($field.is(':radio')) {
-                const groupChecked = $(`[name="${$field.attr('name')}"]:checked`).length > 0;
+                const name = $field.attr('name');
+                // Process each radio group only once
+                if (!name || processedRadioNames.has(name)) return;
+                processedRadioNames.add(name);
+
+                const groupChecked = $(`[name="${name}"]:checked`).length > 0;
                 if (!groupChecked) {
                     isEmpty = true;
-                    fieldName = $field.attr('name');
+                    fieldName = name;
                 }
-            } else if (!$field.val().trim()) {
+            } else if (!($field.val() || '').toString().trim()) {
                 isEmpty = true;
                 fieldName = $field.attr('name') || $field.attr('id');
             }
 
             if (isEmpty) {
                 isValid = false;
-                // Obter o label do campo para mostrar um nome mais amigável
                 const friendlyName = self.getFieldFriendlyName($field);
                 const sectionName = self.getFieldSectionName($field);
 
@@ -1470,11 +1590,6 @@ class SaddleFormManager {
 
 
     async handlePdfGeneration(language) {
-        if (!this.validateForm()) {
-            // O modal detalhado já será mostrado pelo validateForm()
-            return;
-        }
-
         await this.generatePDF(language);
         localStorage.removeItem('saddleFormData');
 
