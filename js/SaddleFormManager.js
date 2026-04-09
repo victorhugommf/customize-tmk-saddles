@@ -142,6 +142,9 @@ class SaddleFormManager {
         $('#generatePdfEn').on('click', async () => await this.handlePdfGeneration('en'));
         $('#generatePdfPt').on('click', async () => await this.handlePdfGeneration('pt'));
 
+        // Show/hide "Other Payment Method" field based on payment method selection
+        $('input[name="paymentMethod"]').on('change', e => this.handlePaymentMethodChange($(e.target).val()));
+
         // Initialize stirrup rules
         this.initializeStirrupRules();
 
@@ -434,6 +437,9 @@ class SaddleFormManager {
         ];
         sectionsToHide.forEach(sectionId => $(sectionId).css("display","none").removeClass('hidden'));
 
+        // Esconder campo Other Payment Method inicialmente
+        $('#otherPaymentMethod').closest('.form-group').hide();
+
         // Esconder seções de cores inicialmente
         this.hideBuckstitchingColorSection();
         this.hideStudsColorSection();
@@ -595,6 +601,17 @@ class SaddleFormManager {
     handleLiningTypeChange(e) {
         const selectedLining = $(e.target).val();
         this.updateInskirtPlateAvailability(selectedLining);
+    }
+
+    handlePaymentMethodChange(value) {
+        const $otherGroup = $('#otherPaymentMethod').closest('.form-group');
+        if (value === 'Other') {
+            $otherGroup.show();
+        } else {
+            $otherGroup.hide();
+            $('#otherPaymentMethod').val('');
+        }
+        this.updateRequiredFields();
     }
 
     updateInskirtPlateAvailability(liningType) {
@@ -1178,6 +1195,21 @@ class SaddleFormManager {
                     const tooledCoverage = $('input[name="tooledCoverage"]:checked').val();
                     return tooledCoverage && tooledCoverage !== 'plain';
                 }
+            },
+            // Shipping Method - sempre obrigatório
+            {
+                field: 'input[name="shippingMethod"]',
+                condition: () => true
+            },
+            // Payment Method - sempre obrigatório
+            {
+                field: 'input[name="paymentMethod"]',
+                condition: () => true
+            },
+            // Other Payment Method - apenas quando "Other" está selecionado
+            {
+                field: '#otherPaymentMethod',
+                condition: () => $('input[name="paymentMethod"]:checked').val() === 'Other'
             }
         ];
 
@@ -1190,10 +1222,8 @@ class SaddleFormManager {
                 $field.prop('required', true);
             } else {
                 $field.prop('required', false);
-                // Limpar valor se não é mais obrigatório
-                if ($field.is('input[type="radio"], input[type="checkbox"]')) {
-                    $field.prop('checked', false);
-                } else {
+                // Limpar valor apenas para campos de texto, nunca para radio/checkbox
+                if (!$field.is('input[type="radio"], input[type="checkbox"]')) {
                     $field.val('');
                 }
             }
@@ -1339,6 +1369,9 @@ class SaddleFormManager {
             }
             if (data.studs && data.studs !== 'None') {
                 this.showStudsColorSection();
+            }
+            if (data.paymentMethod === 'Other') {
+                this.handlePaymentMethodChange('Other');
             }
 
             this.restoreCustomSelections(data);
