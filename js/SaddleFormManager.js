@@ -435,7 +435,7 @@ class SaddleFormManager {
             '#neopreneTypeGroup',
             '#neopreneColorGroup'
         ];
-        sectionsToHide.forEach(sectionId => $(sectionId).css("display","none").removeClass('hidden'));
+        sectionsToHide.forEach(sectionId => $(sectionId).addClass('hidden'));
 
         // Esconder campo Other Payment Method inicialmente
         $('#otherPaymentMethodGroup').hide();
@@ -458,7 +458,7 @@ class SaddleFormManager {
             '#neopreneColorGroup'
         ];
         sectionsToHide.forEach(sectionId => {
-            $(sectionId).css("display","none");
+            $(sectionId).hide();
             if (clearValues) {
                 $(sectionId).find('input[type="radio"]').prop('checked', false);
                 $(sectionId).find('select').val('');
@@ -487,14 +487,13 @@ class SaddleFormManager {
     }
 
     showFullLeatherSections() {
-        // Mostrar e reativar a seção de Tooling para Full Leather
         const sectionsToShow = [
             '#toolingPatternOptions',
             '#tooledCoverage',
             '#leatherColor',
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).css("display","block").removeClass("hidden");
+            $(sectionId).show().removeClass('hidden');
         });
 
         // Enable tooling pattern options for Full Leather
@@ -518,7 +517,6 @@ class SaddleFormManager {
     }
 
     showHybridSections() {
-        // Mostrar seções específicas do Hybrid
         const sectionsToShow = [
             '#hybridStyleGroup',
             '#toolingPatternOptions',
@@ -526,7 +524,7 @@ class SaddleFormManager {
             '#neopreneColorGroup'
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).css("display","block").removeClass("hidden");
+            $(sectionId).show().removeClass('hidden');
         });
 
         // Enable tooling pattern options for Hybrid
@@ -544,13 +542,12 @@ class SaddleFormManager {
     }
 
     showFullNeopreneSections() {
-        // Mostrar seções de Neoprene Type e Neoprene Color para Full Neoprene
         const sectionsToShow = [
             '#neopreneTypeGroup',
             '#neopreneColorGroup'
         ];
         sectionsToShow.forEach(sectionId => {
-            $(sectionId).css("display","block").removeClass("hidden");
+            $(sectionId).show().removeClass('hidden');
         });
 
         console.log('Seções de Neoprene Type e Neoprene Color ativadas para Full Neoprene');
@@ -658,10 +655,10 @@ class SaddleFormManager {
     handleGulletChange(e) {
         const $gulletOther = $('#gulletOtherGroup');
         if ($(e.target).val() === 'other') {
-            $gulletOther.css('display', 'block').removeClass('hidden');
+            $gulletOther.show().removeClass('hidden');
             $gulletOther.find('#gulletOther').prop('required', true);
         } else {
-            $gulletOther.css('display', 'none');
+            $gulletOther.hide();
             $gulletOther.find('#gulletOther').prop('required', false).val('');
         }
         this.updateRequiredFields();
@@ -676,27 +673,13 @@ class SaddleFormManager {
         const $noneOption = $('#toolingNone');
 
         if ($(e.target).val() === 'plain') {
-            // Hide tooled parts group
-            $tooledPartsGroup.css('display', 'none').prop('required', false).val('');
-
-            // Disable tooling pattern options
+            $tooledPartsGroup.hide().prop('required', false).val('');
             this.disableField($toolingPatternItems, { opacity: '0.4' });
-
-            // Disable tooling pattern border options
             this.disableField($toolingPatternBorderItems, { opacity: '0.4' });
-
-            console.log('Tooling Pattern and Border disabled - Plain selected');
         } else {
-            // Show tooled parts group
-            $tooledPartsGroup.css('display', 'block').prop('required', true);
-
-            // Enable tooling pattern options
+            $tooledPartsGroup.show().prop('required', true);
             this.enableField($toolingPatternItems);
-
-            // Enable tooling pattern border options
             this.enableField($toolingPatternBorderItems);
-
-            console.log('Tooling Pattern and Border enabled - Non-plain selected');
         }
 
         // Atualizar estado da opção "None" baseado na seleção atual
@@ -764,10 +747,10 @@ class SaddleFormManager {
         const $saddleStringsCheckbox = $('#saddleStrings');
 
         if ($saddleStringsCheckbox.is(':checked')) {
-            $saddleStringQuantityGroup.css('display', 'block');
+            $saddleStringQuantityGroup.show();
             $('#saddleStringQuantity').prop('required', true);
         } else {
-            $saddleStringQuantityGroup.css('display', 'none');
+            $saddleStringQuantityGroup.hide();
             $('#saddleStringQuantity').prop('required', false).val('');
         }
         this.updateRequiredFields();
@@ -815,26 +798,24 @@ class SaddleFormManager {
 
     showBuckstitchingColorSection() {
         const $section = this.getBuckstitchingColorSection();
-        $section.css('display', 'block').removeClass('hidden');
+        $section.show().removeClass('hidden');
     }
 
     hideBuckstitchingColorSection() {
         const $section = this.getBuckstitchingColorSection();
-        $section.css('display', 'none');
-        // Limpar seleções quando esconder
+        $section.hide();
         $section.find('input[name="buckStitchColor"]').val('');
         $section.find('.color-dot').removeClass('selected');
     }
 
     showStudsColorSection() {
         const $section = this.getStudsColorSection();
-        $section.css('display', 'block').removeClass('hidden');
+        $section.show().removeClass('hidden');
     }
 
     hideStudsColorSection() {
         const $section = this.getStudsColorSection();
-        $section.css('display', 'none');
-        // Limpar seleções quando esconder
+        $section.hide();
         $section.find('input[name="studsColors"]').prop('checked', false);
     }
 
@@ -974,10 +955,10 @@ class SaddleFormManager {
 
     initializeStirrupRules() {
         // Show stirrup measurements section by default
-        $('.stirrup-measurements-section').css('display', 'block').removeClass('hidden');
+        $('.stirrup-measurements-section').show().removeClass('hidden');
 
         // Show all measurement rows initially but disable them
-        $('.size-row').css('display', '').addClass('disabled');
+        $('.size-row').show().addClass('disabled');
 
         // If there's already a fender height selected, apply rules
         const selectedFenderHeight = $('#selectedFenderHeight').val();
