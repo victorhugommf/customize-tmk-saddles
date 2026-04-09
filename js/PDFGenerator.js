@@ -98,7 +98,6 @@ class PDFGenerator {
       return images.length > 0 ? images : null;
     }
     return null;
-    return null;
   }
 
   // Método para converter imagem para base64 com fundo branco e retornar dimensões
@@ -461,10 +460,6 @@ class PDFGenerator {
     }
   }
 
-  resetPosition() {
-    this.yPosition = 20;
-  }
-
   addHeader() {
     const pageW = 210;
     const headerH = 38;
@@ -721,23 +716,20 @@ class PDFGenerator {
   }
 
   addPaymentShipping() {
-    // Não incluir seção PAYMENT & SHIPPING para PDFs em português
-    if (this.language === 'pt') {
-      return;
-    }
-
     this.addSectionTitle(this.getTranslation('paymentShipping'));
 
+    const currencySymbol = this.language === 'pt' ? 'R$' : '$';
+
     const paymentData = [
-      [this.getTranslation('calculatedPrice'), '$' + (this.getFieldValue('price') || '0.00')],
-      [this.getTranslation('deposit'), '$' + (this.getFieldValue('deposit') || '0.00')],
-      [this.getTranslation('balanceDue'), '$' + (this.getFieldValue('balanceDue') || '0.00')],
+      [this.getTranslation('calculatedPrice'), currencySymbol + ' ' + (this.getFieldValue('price') || '0.00')],
+      [this.getTranslation('deposit'), currencySymbol + ' ' + (this.getFieldValue('deposit') || '0.00')],
+      [this.getTranslation('balanceDue'), currencySymbol + ' ' + (this.getFieldValue('balanceDue') || '0.00')],
       [this.getTranslation('shippingMethod'), this.getNumberedRadioValue('shippingMethod')],
       [this.getTranslation('paymentMethod'), this.getNumberedRadioValue('paymentMethod')],
       [this.getTranslation('otherPayment'), this.getFieldValue('otherPaymentMethod')],
     ];
 
-    this.addDataTable(paymentData.filter(item => item[1] && item[1] !== '$'));
+    this.addDataTable(paymentData.filter(item => item[1] && item[1] !== currencySymbol + ' '));
 
     this.checkPageBreak(10);
     this.doc.setFont(undefined, 'bold');

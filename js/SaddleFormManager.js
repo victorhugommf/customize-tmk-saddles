@@ -1257,6 +1257,14 @@ class SaddleFormManager {
         if (savedData) {
             const data = JSON.parse(savedData);
 
+            // Re-apply phone mask with the correct language BEFORE restoring
+            // the saved phone value, so inputmask formats it correctly
+            if (data.phone && typeof window.applyPhoneMask === 'function') {
+                const lang = localStorage.getItem('preferredLanguage') ||
+                    (String(document.documentElement.lang || 'en').startsWith('pt') ? 'pt' : 'en');
+                window.applyPhoneMask(lang);
+            }
+
             Object.entries(data).forEach(([key, value]) => {
                 const $elements = $(`[name="${key}"]`);
                 $elements.each(function () {

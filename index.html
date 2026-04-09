@@ -3224,6 +3224,11 @@
             $("#postalCode").inputmask("99999-999", {
                 "clearIncomplete": false
             });
+
+            // Expose applyPhoneMask globally so SaddleFormManager can call it
+            // after restoring saved phone digits with the correct language mask
+            window.applyPhoneMask = applyPhoneMask;
+
             window.saddleFormManager = new SaddleFormManager();
 
             const updatePdfButtons = (language) => {
