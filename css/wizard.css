@@ -193,6 +193,25 @@ body:not(.app-loading) .page-loading-overlay {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
 
+/* Text-only radio grids (no images) — compact pill style */
+.checkbox-grid.text-only {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.checkbox-grid.text-only .checkbox-item {
+  min-height: unset !important;
+  border-radius: 999px !important;
+}
+
+.checkbox-grid.text-only .checkbox-item label {
+  padding: 10px 16px !important;
+  font-size: 0.9rem;
+  font-weight: 600;
+  flex-direction: row;
+  gap: 6px;
+}
+
 .checkbox-item input[type="radio"] {
   display: none;
 }

@@ -438,7 +438,7 @@ class SaddleFormManager {
         sectionsToHide.forEach(sectionId => $(sectionId).css("display","none").removeClass('hidden'));
 
         // Esconder campo Other Payment Method inicialmente
-        $('#otherPaymentMethod').closest('.form-group').hide();
+        $('#otherPaymentMethodGroup').hide();
 
         // Esconder seções de cores inicialmente
         this.hideBuckstitchingColorSection();
@@ -604,7 +604,7 @@ class SaddleFormManager {
     }
 
     handlePaymentMethodChange(value) {
-        const $otherGroup = $('#otherPaymentMethod').closest('.form-group');
+        const $otherGroup = $('#otherPaymentMethodGroup');
         if (value === 'Other') {
             $otherGroup.show();
         } else {
