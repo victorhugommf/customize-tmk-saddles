@@ -1,0 +1,123 @@
+.stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 16px;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 250, 244, 0.9);
+  border: 1px solid rgba(124, 67, 34, 0.1);
+  border-radius: 14px;
+  padding: 10px 12px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+
+/* hover só em steps navegáveis (não active, não locked, não skipped) */
+.step:hover:not(.active):not(.locked):not(.skipped) {
+  background: rgba(255, 245, 232, 0.98);
+  transform: translateX(3px);
+  box-shadow: 0 4px 12px rgba(124, 67, 34, 0.08);
+}
+
+.bubble {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(124, 67, 34, 0.1);
+  color: #7c4322;
+  font-weight: 800;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+}
+
+.label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #2c1a0e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sub {
+  font-size: 0.72rem;
+  color: #8a6a50;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Active ── */
+.active {
+  background: linear-gradient(135deg, #7c4322, #4b2212) !important;
+  border-color: transparent !important;
+  transform: none !important;
+  box-shadow: 0 6px 18px rgba(124, 67, 34, 0.25) !important;
+  cursor: default;
+}
+
+.active .bubble {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.active .label { color: #fff; }
+.active .sub   { color: rgba(255, 255, 255, 0.7); }
+
+/* ── Done ── */
+.done .bubble {
+  background: #7c4322;
+  color: #fff;
+}
+
+.bubbleCheck {
+  background: #27ae60 !important;
+  color: #fff !important;
+}
+
+/* ── Skipped ── */
+.skipped {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ── Locked ── */
+.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.lockIcon {
+  margin-left: auto;
+  font-size: 0.7rem;
+  opacity: 0.5;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1024px) {
+  .stepper {
+    display: none;
+  }
+}

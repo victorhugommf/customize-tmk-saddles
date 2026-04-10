@@ -1,0 +1,157 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.textOnly {
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.item {
+  position: relative;
+  background: rgba(255, 250, 244, 0.88);
+  border: 1px solid rgba(124, 67, 34, 0.1);
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 8px;
+  gap: 6px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  min-height: 80px;
+  justify-content: flex-start;
+  align-self: stretch;
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: none;
+}
+
+.textOnly .item {
+  min-height: unset;
+  border-radius: 999px;
+  padding: 10px 16px;
+  flex-direction: row;
+}
+
+.item input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.item img {
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+}
+
+/* Items without image — center vertically */
+.item:not(:has(img)) {
+  justify-content: center;
+  min-height: 80px;
+}
+
+.item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(79, 50, 24, 0.1);
+}
+
+.checked {
+  background: linear-gradient(180deg, rgba(255, 247, 235, 0.98), rgba(240, 225, 205, 0.95));
+  border-color: rgba(124, 67, 34, 0.4) !important;
+  box-shadow: 0 8px 20px rgba(124, 67, 34, 0.14);
+  color: #4b2212;
+  font-weight: 700;
+  transform: scale(1.02);
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.checkBadge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  background: #27ae60;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(39, 174, 96, 0.3);
+  animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes popIn {
+  from { transform: scale(0); }
+  to   { transform: scale(1); }
+}
+
+.textOnlyItem .checkBadge {
+  position: static;
+  width: 16px;
+  height: 16px;
+  font-size: 0.6rem;
+  flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 6px;
+  }
+
+  /* Seat options and similar — keep 4 columns */
+  .grid.keepColumns {
+    grid-template-columns: repeat(4, 1fr) !important;
+  }
+
+  .textOnly {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)) !important;
+    gap: 6px;
+  }
+
+  .item {
+    padding: 6px 4px;
+    min-height: 50px;
+    border-radius: 10px;
+    font-size: 0.65rem;
+  }
+
+  .item:not(:has(img)) {
+    min-height: 60px;
+    justify-content: center;
+  }
+
+  .textOnly .item {
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+
+  .checkBadge {
+    width: 14px;
+    height: 14px;
+    font-size: 0.55rem;
+    top: 3px;
+    right: 3px;
+  }
+}

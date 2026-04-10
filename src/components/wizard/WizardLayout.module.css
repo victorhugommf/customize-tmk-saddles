@@ -1,0 +1,149 @@
+:root {
+  --primary: #7c4322;
+  --primary-deep: #4b2212;
+  --gold: #c9a06a;
+  --bg: #fdf8f3;
+  --radius: 20px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body { background: var(--bg); font-family: system-ui, sans-serif; color: #2c1a0e; }
+
+.app { max-width: 1400px; margin: 0 auto; padding: 16px; }
+
+.header {
+  background: linear-gradient(135deg, var(--primary-deep), var(--primary));
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 24px 32px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.header h1 { font-size: 1.6rem; }
+.header p  { opacity: 0.8; font-size: 0.95rem; }
+
+.headerTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* ── Mobile step bar ── */
+.mobileStepBar {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 10px;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  color: #fff;
+  transition: background 0.15s;
+}
+
+.mobileStepBar:active { background: rgba(255,255,255,0.2); }
+
+.mobileStepBubble {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+  flex-shrink: 0;
+}
+
+.mobileStepInfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 1px;
+}
+
+.mobileStepInfo strong { font-size: 0.88rem; }
+.mobileStepInfo small  { font-size: 0.72rem; opacity: 0.7; }
+
+.mobileStepArrow {
+  font-size: 1.1rem;
+  opacity: 0.7;
+}
+
+.langSwitch {
+  display: flex;
+  background: rgba(0,0,0,0.2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.langOption {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.7);
+  border-radius: 999px;
+  padding: 4px 14px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+.langActive {
+  background: rgba(255,255,255,0.95);
+  color: #4b2212;
+}
+
+.langOption:not(.langActive):hover {
+  color: #fff;
+  background: rgba(255,255,255,0.1);
+}
+
+.stepBadge {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr 280px;
+  gap: 20px;
+  align-items: start;
+}
+
+.main {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .layout { grid-template-columns: 1fr; padding-bottom: 70px; }
+}
+
+@media (max-width: 768px) {
+  .app { padding: 8px; }
+
+  .header {
+    padding: 16px 18px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .header h1 { font-size: 1.2rem; }
+  .header p  { font-size: 0.82rem; }
+
+  .headerTop { flex-wrap: wrap; gap: 8px; }
+
+  .mobileStepBar { display: flex; }
+
+  .stepBadge { display: none; }
+}

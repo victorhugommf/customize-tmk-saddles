@@ -1,0 +1,62 @@
+.grid2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #4b2212;
+}
+
+.field input,
+.field select,
+.field textarea {
+  border: 1px solid rgba(124,67,34,0.2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
+  background: #fffaf5;
+  color: #2c1a0e;
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+  font-family: inherit;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: #7c4322;
+  box-shadow: 0 0 0 3px rgba(124,67,34,0.1);
+}
+
+.field textarea { resize: vertical; }
+
+.req { color: #c0392b; }
+
+.sectionLabel {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #7c4322;
+  margin-bottom: -8px;
+}
+
+@media (max-width: 480px) {
+  .grid2 {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .field label { font-size: 0.8rem; }
+  .field input, .field select, .field textarea { font-size: 0.85rem; padding: 9px 10px; }
+}

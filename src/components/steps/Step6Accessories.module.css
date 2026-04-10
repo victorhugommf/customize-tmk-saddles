@@ -1,0 +1,120 @@
+/* ── Color Palette ── */
+.colorPalette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.colorDot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+}
+
+.colorDot:active { transform: scale(0.85); }
+
+.colorDot:hover {
+  transform: scale(1.15);
+  border-color: rgba(0, 0, 0, 0.35);
+}
+
+.colorSelected {
+  border-color: #2c1a0e !important;
+  border-width: 3px !important;
+  box-shadow: 0 0 0 2px rgba(124, 67, 34, 0.3);
+  transform: scale(1.1);
+}
+
+.colorLabel {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #7c4322;
+}
+
+/* ── Accessories Grid ── */
+.accGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.accItem {
+  position: relative;
+  background: rgba(255, 250, 244, 0.9);
+  border: 1px solid rgba(124, 67, 34, 0.1);
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 10px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  text-align: center;
+}
+
+.accItem:active { transform: scale(0.96); }
+
+.accItem:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(124, 67, 34, 0.1);
+}
+
+.accItem img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px 12px 0 0;
+}
+
+.accItem span:not(.accCheck) {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #2c1a0e;
+  padding: 6px 8px 0;
+  line-height: 1.3;
+}
+
+.accChecked {
+  background: linear-gradient(180deg, rgba(255, 247, 235, 0.98), rgba(240, 225, 205, 0.95));
+  border-color: rgba(124, 67, 34, 0.4) !important;
+  box-shadow: 0 4px 12px rgba(124, 67, 34, 0.14);
+}
+
+.accCheck {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  background: #7c4322;
+  color: #fff;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.accChecked .accCheck {
+  opacity: 1;
+}
+
+@media (max-width: 480px) {
+  .accGrid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+  }
+
+  .colorDot { width: 28px; height: 28px; }
+}

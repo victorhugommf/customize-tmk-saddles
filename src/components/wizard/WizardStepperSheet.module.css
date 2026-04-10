@@ -1,0 +1,163 @@
+/* ── Overlay ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 9998;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ── Sheet ── */
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #fdf8f3;
+  border-radius: 20px 20px 0 0;
+  z-index: 9999;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  animation: slideUp 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.15);
+  will-change: transform;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to   { transform: translateY(0); }
+}
+
+.handle {
+  width: 36px;
+  height: 4px;
+  background: rgba(124, 67, 34, 0.2);
+  border-radius: 999px;
+  margin: 10px auto 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 8px;
+}
+
+.header h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #2c1a0e;
+}
+
+.closeBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(124, 67, 34, 0.08);
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4b2212;
+}
+
+/* ── List ── */
+.list {
+  overflow-y: auto;
+  padding: 4px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 250, 244, 0.9);
+  border: 1px solid rgba(124, 67, 34, 0.08);
+  border-radius: 14px;
+  padding: 12px 14px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background 0.15s ease;
+}
+
+.item:active:not(:disabled) {
+  background: rgba(255, 245, 232, 0.98);
+  transform: scale(0.97);
+}
+
+.bubble {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(124, 67, 34, 0.1);
+  color: #7c4322;
+  font-weight: 800;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bubbleCheck {
+  background: #27ae60 !important;
+  color: #fff !important;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+}
+
+.info strong {
+  font-size: 0.88rem;
+  color: #2c1a0e;
+}
+
+.info small {
+  font-size: 0.75rem;
+  color: #8a6a50;
+}
+
+.lock {
+  font-size: 0.75rem;
+  opacity: 0.5;
+}
+
+/* ── States ── */
+.active {
+  background: linear-gradient(135deg, #7c4322, #4b2212) !important;
+  border-color: transparent !important;
+}
+
+.active .bubble { background: rgba(255,255,255,0.2); color: #fff; }
+.active .info strong { color: #fff; }
+.active .info small  { color: rgba(255,255,255,0.7); }
+
+.done { }
+
+.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.skipped {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+

@@ -1,0 +1,74 @@
+.intro {
+  font-size: 0.88rem;
+  color: #6b4c35;
+  background: rgba(124, 67, 34, 0.06);
+  border-left: 3px solid #7c4322;
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+}
+
+.section {
+  border: 1px solid rgba(124, 67, 34, 0.1);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(124, 67, 34, 0.06);
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(124, 67, 34, 0.08);
+}
+
+.sectionHead h3 {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #4b2212;
+}
+
+.editBtn {
+  background: transparent;
+  border: 1px solid rgba(124, 67, 34, 0.3);
+  color: #7c4322;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.editBtn:hover {
+  background: rgba(124, 67, 34, 0.08);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 16px;
+  border-bottom: 1px solid rgba(124, 67, 34, 0.05);
+  font-size: 0.85rem;
+}
+
+.row:last-child { border-bottom: none; }
+
+.rowLabel {
+  color: #8a6a50;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.rowValue {
+  color: #2c1a0e;
+  font-weight: 700;
+  text-align: right;
+}
